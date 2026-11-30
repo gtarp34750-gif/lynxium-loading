@@ -8,10 +8,9 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;min-height:100%}
 body{background:#0b1c2a;color:#f2f5f8;font-family:Arial,Helvetica,sans-serif}
-.backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(115deg,rgba(7,20,35,.48),rgba(7,20,35,.62)),url("lynxium-background.jpg?v=1") center center / cover no-repeat,#0b1c2a}
- .backdrop:before,.backdrop:after{display:none}
-.backdrop:before{top:-16%;left:-31%}
-.backdrop:after{bottom:-5%;right:-49%}
+.backdrop{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none;background-color:#0b1c2a;background-image:url("lynxium-background.jpg?v=6");background-position:center center;background-repeat:no-repeat;background-size:cover}
+.backdrop:before{content:"";display:block;position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(7,20,35,.42)}
+.backdrop:after{display:none}
 .shell{position:relative;z-index:1;min-height:100vh;max-width:1460px;width:90%;margin:auto;padding:4vh 0 2.5vh;display:flex;flex-direction:column;justify-content:center;gap:22px}
 .topline{display:flex;align-items:center;justify-content:space-between;color:#91afc1;font-size:11px;letter-spacing:2px;text-transform:uppercase}
 .topline strong{color:#c6dce8;font-size:12px}
