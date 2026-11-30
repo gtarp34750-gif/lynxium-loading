@@ -53,12 +53,9 @@ h2{margin:0 0 5px;font-size:clamp(18px,1.9vw,26px);font-weight:700}
 @media(max-width:430px){.rule-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}.track.waiting .fill{animation:none}}
 
-.music{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:#b3c9d8;font-size:12px;margin-top:-5px}
-.music button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:rgba(9,25,38,.85);border:1px solid #45677f;border-radius:8px;color:#e6f1f8;padding:8px 12px;cursor:pointer;font:inherit}
-.music button:focus,.music input:focus{outline:2px solid #79bbdb;outline-offset:2px}
-.music input{width:105px;accent-color:#79bbdb;cursor:pointer}
-.music output{min-width:35px;text-align:right}
-.music-state{color:#c2d5e2;font-size:11px}
+.music{text-align:center;color:#9ab7c9;font-size:12px}
+.music audio{display:none}
+.music:has(#musicState:empty){display:none}
 </style>
 </head>
 <body>
@@ -97,9 +94,7 @@ h2{margin:0 0 5px;font-size:clamp(18px,1.9vw,26px);font-weight:700}
 </section>
 <div class="music" aria-label="Musique de chargement">
 <audio id="loadingMusic" loop preload="none" src="music.mp3"></audio>
-<button type="button" id="musicToggle" aria-pressed="false" aria-label="Lire ou mettre en pause la musique"><span id="musicIcon" aria-hidden="true">▶</span><span id="musicButtonText">Musique</span></button>
-<label for="musicVolume">Volume</label><input id="musicVolume" type="range" min="0" max="100" step="1" value="25"><output id="musicPercent" for="musicVolume">25 %</output>
-<span id="musicState" class="music-state" role="status" aria-live="polite"></span>
+<span id="musicState" aria-live="polite"></span>
 </div>
 <footer class="footer" id="footer">LYNXIUM RP · DARKRP</footer>
 </main>
@@ -135,20 +130,23 @@ window.SetStatusChanged=function(value){status.textContent=String(value||"Charge
 })();
 
 (function(){
-var audio=document.getElementById("loadingMusic"),slider=document.getElementById("musicVolume"),out=document.getElementById("musicPercent"),toggle=document.getElementById("musicToggle"),icon=document.getElementById("musicIcon"),buttonText=document.getElementById("musicButtonText"),state=document.getElementById("musicState");
-var adjusted=false,explicitPause=false,gameVolume=null,preferred=25;
-function readSetting(){try{var x=localStorage.getItem("lynxium.music.volume");if(x!==null&&isFinite(Number(x)))preferred=Math.max(0,Math.min(100,Math.round(Number(x))));explicitPause=localStorage.getItem("lynxium.music.paused")==="1";}catch(e){}}
-function saveSetting(){try{localStorage.setItem("lynxium.music.volume",String(preferred));localStorage.setItem("lynxium.music.paused",explicitPause?"1":"0");}catch(e){}}
-function applyVolume(){var v=gameVolume===null?preferred:Math.min(preferred,Math.round(gameVolume*100));slider.value=v;audio.volume=v/100;out.textContent=v+" %";}
-function refresh(){var playing=!audio.paused&&!audio.ended;icon.textContent=playing?"Ⅱ":"▶";buttonText.textContent=playing?"Pause":"Musique";toggle.setAttribute("aria-pressed",playing?"true":"false");}
-function start(){if(explicitPause||audio.volume===0)return;try{var p=audio.play();if(p&&typeof p.catch==="function")p.catch(function(){if(audio.error)state.textContent="Musique indisponible";else state.textContent="Clique sur Musique pour écouter";refresh();});}catch(e){state.textContent="Musique indisponible";} }
-function change(){adjusted=true;preferred=Number(slider.value);if(gameVolume!==null)preferred=Math.min(preferred,Math.round(gameVolume*100));applyVolume();saveSetting();if(!explicitPause&&audio.volume>0&&audio.paused)start();}
-slider.addEventListener("input",change);slider.addEventListener("change",change);
-toggle.addEventListener("click",function(){if(audio.paused){explicitPause=false;saveSetting();if(audio.volume===0){state.textContent="Augmente le volume pour écouter";return;}start();}else{explicitPause=true;audio.pause();saveSetting();}});
-audio.addEventListener("play",function(){state.textContent="";refresh();});audio.addEventListener("pause",refresh);audio.addEventListener("error",function(){state.textContent="Musique indisponible";refresh();});
-readSetting();applyVolume();refresh();
+var audio=document.getElementById("loadingMusic");
+var state=document.getElementById("musicState");
+var volume=0.25;
+function start(){
+ audio.volume=volume;
+ if(volume===0){audio.pause();return;}
+ try{var p=audio.play();if(p&&typeof p.catch==="function")p.catch(function(){});}catch(e){}
+}
+audio.addEventListener("play",function(){state.textContent="Musique d’ambiance";});
+audio.addEventListener("pause",function(){state.textContent=volume===0?"Musique désactivée":"";});
+audio.addEventListener("error",function(){state.textContent="";});
 var previous=window.GameDetails;
-window.GameDetails=function(servername,serverurl,mapname,maxplayers,steamid,gamemode,volume,language){previous.apply(this,arguments);if(typeof volume==="number"&&isFinite(volume)&&volume>=0&&volume<=1){gameVolume=volume;applyVolume();if(volume===0)audio.pause();}start();};
+window.GameDetails=function(servername,serverurl,mapname,maxplayers,steamid,gamemode,gameVolume,language){
+ previous.apply(this,arguments);
+ if(typeof gameVolume==="number"&&isFinite(gameVolume)&&gameVolume>=0&&gameVolume<=1)volume=Math.min(0.25,gameVolume);
+ start();
+};
 if(document.readyState==="complete")start();else window.addEventListener("load",start);
 window.addEventListener("pagehide",function(){audio.pause();});
 })();
